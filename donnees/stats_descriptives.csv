@@ -1,0 +1,4 @@
+indicateur,n,moyenne,mediane,ecart_type,minimum,q1,q3,maximum
+Croissance du PIB (%),11,1.03,1.61,3.53,-8.98,1.04,2.55,4.74
+Inflation (%),11,6.25,5.71,1.7,3.63,5.23,7.26,9.33
+Chômage (%),11,15.8,15.34,0.9,15.11,15.23,16.09,17.65

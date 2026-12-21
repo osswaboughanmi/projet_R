@@ -1,0 +1,10 @@
+indicateur,phase,n,moyenne,mediane,ecart_type
+Croissance du PIB (%),Avant Covid (2015-2019),5,1.7,1.55,0.71
+Croissance du PIB (%),Covid (2020-2021),2,-2.12,-2.12,9.7
+Croissance du PIB (%),Après Covid (2022-2025),4,1.76,2.05,1.16
+Inflation (%),Avant Covid (2015-2019),5,5.48,5.31,1.53
+Inflation (%),Covid (2020-2021),2,5.67,5.67,0.05
+Inflation (%),Après Covid (2022-2025),4,7.5,7.76,1.79
+Chômage (%),Avant Covid (2015-2019),5,15.73,15.46,0.81
+Chômage (%),Covid (2020-2021),2,17.14,17.14,0.72
+Chômage (%),Après Covid (2022-2025),4,15.21,15.2,0.12
