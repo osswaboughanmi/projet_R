@@ -1,0 +1,151 @@
+\documentclass[fontsize=35pt]{scrartcl}
+\usepackage[a0paper,landscape,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,amsmath,graphicx,booktabs,xcolor,enumitem,qrcode,hyperref,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[most]{tcolorbox}
+\definecolor{marine}{HTML}{1B3A6B}
+\definecolor{orange}{HTML}{E87722}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist[itemize]{nosep,leftmargin=1.2em,itemsep=0.25em}
+
+\input{valeurs.tex} % chiffres produits par analyse.R
+
+% QR code
+\newcommand{\lien}{https://github.com/osswaboughanmi/projet_R}
+\newcommand{\usageIA}{total} 
+
+\newcommand{\bloc}[1]{\par\vspace{0.5em}\colorbox{marine}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+  \color{white}\bfseries\LARGE #1}}\par\vspace{0.1em}}
+\newcommand{\sous}[1]{\par\vspace{0.2em}{\color{orange}\bfseries\large #1}\par}
+\newcommand{\fig}[2]{\begin{center}\IfFileExists{#1}{\includegraphics[width=#2\linewidth]{#1}}%
+  {\fbox{Fichier manquant : \detokenize{#1}}}\end{center}}
+% Hauteur commune des colonnes : le contenu est réparti pour remplir la page
+\newcommand{\colh}{0.84\textheight}
+
+\begin{document}
+\noindent
+\begin{minipage}[t][0.09\textheight][t]{0.84\textwidth}
+  \vspace{0pt}
+  {\color{marine}\fontsize{70}{80}\selectfont\bfseries Chômage, croissance et inflation en Tunisie (2015--2025)\par}
+  {\color{orange}\LARGE\itshape Les lois d'Okun et de Phillips résistent-elles aux chocs de la dernière décennie ?\par}
+  {\Large\bfseries Osswa Boughanmi\quad osswa.boughanmi@essai.ucar.tn\quad ESSAI -- Université de Carthage\par}
+\end{minipage}\hfill
+\begin{minipage}[t][0.09\textheight][t]{0.14\textwidth}
+  \raggedleft\vspace{0pt}
+  \IfFileExists{logo.png}{\includegraphics[height=0.085\textheight,width=\linewidth,keepaspectratio]{logo.png}}{}
+\end{minipage}
+\par\vspace{0.3em}{\color{orange}\rule{\textwidth}{4pt}}\par\vspace{0.3em}
+
+% ================= COLONNE 1 : =====================================================
+\begin{minipage}[t][\colh][t]{0.32\textwidth}
+\bloc{1. Introduction}
+\sous{Contexte}
+Chocs sécuritaires, crise sanitaire de 2020, flambée de l'énergie et des céréales :
+la Tunisie a subi des chocs successifs. L'inflation a atteint \infMax~\% en \anInfMax{} et la croissance
+est tombée à \croisMin~\% en \anCroisMin.
+\sous{Problématique}
+Entre 2015 et 2025, croissance, chômage et inflation évoluent-ils comme le prévoient les lois d'Okun et de Phillips ?
+\sous{Objectifs}
+\begin{itemize}
+  \item décrire les trois indicateurs et leurs phases (avant, pendant, après Covid) ;
+  \item tester les lois d'Okun et de Phillips ;
+  \item mesurer l'influence de l'année 2020.
+\end{itemize}
+\sous{Cadre théorique}
+\textbf{Loi d'Okun (1962) :} la croissance est associée à une baisse du chômage.
+\[\text{\,U}_t=\alpha+\beta\,g_t+\varepsilon_t,\qquad \beta<0\]
+{\small où $\text{\,U}_t$ : taux de chômage à l'année t (\%) ; $g_t$ : croissance du PIB réel  à l'année t (\%) ; $\alpha$ : chômage prévu si $g_t=0$ ; $\beta$ : variation du chômage (en points) pour 1 point de croissance en plus ; $\varepsilon_t$ : erreur (autres facteurs, hasard).\par}
+\textbf{Courbe de Phillips (1958) :} arbitrage entre chômage et inflation.
+\[\pi_t=a+b\,U_t+\varepsilon_t,\qquad b<0\text{ attendu}\]
+{\small où $\pi_t$ : taux d'inflation à l'année t (\%) ; $U_t$ : taux de chômage à l'année t (\%) ; $a$ : inflation prévue si $U_t=0$ ; $b$ : variation de l'inflation (en points) pour 1 point de chômage en plus ; $\varepsilon_t$ : erreur (prix importés, taux de change, etc.).\par}
+
+\bloc{2. Méthodologie}
+\begin{center}
+\begin{tikzpicture}[node distance=0.9cm, every node/.style={font=\large},
+  boite/.style={draw=marine,fill=marine!8,rounded corners,minimum width=10.5cm,minimum height=1.7cm,align=center,line width=1pt},
+  fleche/.style={-{Stealth[length=3mm]},line width=1.5pt,color=orange}]
+  \node[boite] (a) {Collecte : API Banque mondiale (WDI)};
+  \node[boite,below=of a] (b) {Nettoyage : valeurs manquantes et aberrantes};
+  \node[boite,below=of b] (c) {Statistiques descriptives et graphiques};
+  \node[boite,below=of c] (d) {Corr\'elations, r\'egression, tests};
+  \draw[fleche] (a)--(b); \draw[fleche] (b)--(c); \draw[fleche] (c)--(d);
+\end{tikzpicture} 
+\end{center}
+\sous{Indicateurs utilisés}
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Variable & Code WDI & Unité\\ \midrule
+Croissance du PIB réel & NY.GDP.MKTP.KD.ZG & \% annuel\\
+Inflation (IPC) & FP.CPI.TOTL.ZG & \% annuel\\
+Chômage (estim. OIT) & SL.UEM.TOTL.ZS & \% pop. active\\ \bottomrule
+\end{tabular}
+\end{center}
+\vfill
+\end{minipage}\hfill
+% ================= COLONNE 2 :================================
+\begin{minipage}[t][\colh][t]{0.32\textwidth}
+\bloc{3. Analyse exploratoire}
+\sous{Statistiques descriptives (\%)}
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}\toprule
+ & Moy. & Méd. & É.-t. & Q1 & Q3 & Min & Max\\ \midrule
+Croissance & \ligneCroi \\
+Inflation  & \ligneInfl \\
+Chômage    & \ligneChom \\
+\bottomrule\end{tabular}\\
+\textbf({É.-t.} signifie écart-type.)\par
+\end{center}
+\fig{figures/g1_evolution.png}{0.78}
+\textbf{Figure 1.} Évolution des trois indicateurs (zone grisée : Covid). Le chômage reste autour de 15 à 17~\% malgré l'effondrement de la croissance en 2020.
+\fig{figures/g2_phases.png}{0.85}
+\textbf{Figure 2.} Distribution par phase. La phase Covid se caractérise par une forte instabilité de la croissance et un chômage plus élevé. Après la crise, la croissance et le chômage reviennent vers leurs niveaux antérieurs, tandis que l'inflation paraît plus forte.
+\vfill
+\end{minipage}\hfill
+% ================= COLONNE 3 : =====================================
+\begin{minipage}[t][\colh][t]{0.32\textwidth}
+\sous{Relations entre variables}
+\includegraphics[width=\linewidth,height=15cm]{figures/g3_okun.png}\par
+\textbf{Figure 3. } courbe d'Okun : $\widehat{\text{U}}=\constO+(\penteO)\,g$, \\
+La droite descend, mais la relation est fragile :
+elle dépend surtout de 2020.\par
+\vspace{0.3cm}
+\includegraphics[width=\linewidth,height=15cm]{figures/g4_phillips.png}\par
+\textbf{Figure 4.} courbe de Phillips : $\hat\pi=\constP+(\penteP)\,U$\\
+Les points sont dispersés : aucun lien clair entre
+chômage et inflation.\par
+
+\bloc{4. Discussion}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+  \item \textbf{Okun :} relation négative mais fragile ; sans 2020,
+  la pente devient positive ($\penteOs$), non significative :
+  le résultat repose sur une seule année.
+  \item \textbf{Phillips :} aucun lien clair entre chômage et
+  inflation. Celle-ci dépend peut-être d'autres facteurs (prix
+  importés, taux de change), non testés ici.
+\end{itemize}
+\bloc{5. Conclusion}
+\begin{itemize}
+  \item La loi d'Okun est faible et fragile ; la courbe de Phillips n'est pas observée ;
+  \item \textbf{Valeur métier :} le chômage seul ne permet pas de prévoir l'inflation ;
+
+\end{itemize}
+
+\bloc{6. Références}
+{\small
+[1] A.W. Phillips (1958), \emph{Economica}.\\
+{}[2] A.M. Okun (1962), \emph{Potential GNP}, Cowles Foundation.\\
+{}[3] Banque mondiale, \emph{World Development Indicators}.\par}
+\vfill
+\begin{minipage}{0.2\linewidth}\qrcode[height=3.8cm]{\lien}\end{minipage}\hfill
+\begin{minipage}{0.76\linewidth}\small
+\textbf{Code R :} \url{\lien}\par
+\textbf{Utilisation de l'IA :} \usageIA.
+\end{minipage}
+\end{minipage}
+\end{document}
